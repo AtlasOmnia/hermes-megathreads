@@ -64,6 +64,7 @@
 | **NanoGPT** | $12/mo | Only if you need uncensored models | "Sketchy AF." Slow, low limits. Models overly verbose. Not recommended as primary. |
 | **Qwen OAuth** | Subscription / pay-per-token | Qwen models direct | Newer provider; fewer community data points |
 | **OpenCode Zen** | $10/mo | Curated model selection | Smaller model selection than Go. Go is the better value. |
+| **Neshatech** | Pay-per-token. Granite 4.1 3B: $0.06/M in, $0.24/M out. Qwen3.8-27B: $0.12/M in, $1.20/M out. (Live `/v1/models` pricing, checked Dec 11, 2026.) | Cheap workhorse tier for delegated/background work; two-model orchestrator+worker stack | Queue-based admission: 429/503 with `Retry-After` under load. Two-model catalog. Greedy decoding only. |
 
 ---
 
@@ -100,6 +101,8 @@ Community consensus on which cloud models excel at which role. All accessible vi
 | **Grok 4.3** | Multi-modality, voice, general agent | Grok API, X Premium | API gives much more than $30/mo X Premium sub (only ~2hrs agent work). |
 | **Gemini 2.5 Flash** | Free tier, strong vision, light tasks | Google API (free tier) | Free. Good for light automation. Rate limits on heavier use. |
 | **Qwen 3.6** (API) | Reliable function calling, cheap API rates | OpenRouter, Qwen OAuth | Reliable tool use. Rate limits on free tier. |
+| **Granite 4.1 3B** (Neshatech) | Cheap delegated/background work, cron | Neshatech API | $0.06/M in, $0.24/M out. 131K context, 16K max out. Tools + streaming, no vision. 3,500 tokens/min. |
+| **Qwen3.8-27B** (Neshatech) | Mid-tier orchestrator with vision + reasoning | Neshatech API | $0.12/M in, $1.20/M out. 163K context. Opt-in thinking. 1,500 tokens/min. |
 
 ---
 
@@ -186,6 +189,13 @@ Pattern: Subscription for primary → cheap pay-per-token for workers/auxiliary.
 - ❌ **3 concurrent connection limit** — cron jobs crash if chatting simultaneously
 - ❌ Recently degraded (server busy, slow tokens). No transparency on capacity.
 - 💡 **Tip:** Only use if you specifically need hosted open models and can tolerate the limits.
+
+### Neshatech
+- ✅ OpenAI-compatible endpoint (`https://api.neshatech.com/api/v1`); two models: Granite 4.1 3B ($0.06/M in, $0.24/M out) and Qwen3.8-27B ($0.12/M in, $1.20/M out)
+- ✅ 131K/163K context windows — above Hermes' 64K minimum
+- ❌ Queue-based admission: 429 (queue full) / 503 (no consumer) with `Retry-After` under load
+- ❌ Two-model catalog; greedy decoding only (`temperature` 0); no free tier
+- 💡 **Tip:** Use as a cheap worker tier for delegated tasks and cron; pair with a stronger orchestrator.
 
 ---
 
@@ -348,6 +358,7 @@ A: Minimax M3 ($10/mo token plan — "virtually unlimited") or DeepSeek v4 Flash
 | GitHub Copilot | $10/mo | No | GPT-5.4 via Copilot | ACP transport | Separate from ChatGPT Plus. |
 | OpenCode Zen | $10/mo | No | Curated models | `hermes model` → OpenCode Zen | Smaller selection than Go. |
 | Dappnode Nexus | €20/mo (~$22) | No | Kimi K2.6, MiniMax 2.7, DS 3.2, GLM 5, Qwen | Custom endpoint | Private/anonymous models. Good for privacy-conscious. |
+| Neshatech | Pay-per-token | No | Granite 4.1 3B, Qwen3.8-27B | `NESHATECH_API_KEY` env + `providers.neshatech` config | Queue-based admission (429/503 + Retry-After). Two-model catalog. Greedy decoding. |
 
 ---
 
